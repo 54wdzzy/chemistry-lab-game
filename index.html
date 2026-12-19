@@ -110,12 +110,6 @@ body.drawer-open{overflow:hidden}
 .modal-mask.show{display:flex}
 .modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:24px;box-shadow:var(--shadow);max-height:88vh;overflow-y:auto}
 .modal h2{margin-top:0;color:var(--dark)}
-#lockModal{z-index:60}
-.lock-modal{max-width:420px}
-.password-row{display:flex;gap:8px;margin:16px 0 8px}
-.password-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit}
-.password-row input:focus{outline:1px solid var(--primary);border-color:var(--primary)}
-.password-error{min-height:18px;color:var(--err);font-size:12px}
 .copyright-notice{border:1px solid rgba(232,131,58,.28);background:var(--accent-light);border-radius:13px;padding:12px 14px;margin:14px 0}
 .copyright-notice b{display:block;color:var(--accent);margin-bottom:4px}
 .copyright-notice p{margin:0;color:var(--ink);font-size:13px;line-height:1.5}
@@ -287,19 +281,7 @@ body::after{content:"化学扛把子 版权所有";position:fixed;inset:0;z-inde
   <div class="fx-sample" id="fxSample"></div>
 </div>
 
-<div class="modal-mask show" id="lockModal">
-  <div class="modal lock-modal">
-    <h2>🔒 访问验证</h2>
-    <p class="note">本页面受版权保护，请输入访问密码后进入。</p>
-    <div class="password-row">
-      <input type="password" id="accessPassword" placeholder="请输入访问密码" autocomplete="off">
-      <button class="btn primary" id="unlockBtn">进入</button>
-    </div>
-    <div class="password-error" id="passwordError"></div>
-  </div>
-</div>
-
-<div class="modal-mask" id="startModal">
+<div class="modal-mask show" id="startModal">
   <div class="modal">
     <h2>分批完成八组实验</h2>
     <p class="note">不按现实秒数计时；开局随机放出 1～2 组，达到随机步数后，无论当前实验是否完成，每批再放出 1～2 组，直到满八组。八组全部成功或失败后结束本轮并进入复盘；很急实验步骤余量最严，不急实验超限后会逐步转为较急、很急。</p>
@@ -681,7 +663,6 @@ const MODES = {
   free:{label:"自由",desc:"简略提示，节奏灵活，学长求助 2 次",maxStability:8,wrongPenalty:1,help:2,inspectorLimit:3,hint:1}
 };
 
-const ACCESS_PASSWORD="258963";
 const MAX_CASES=8,INITIAL_MIN=1,INITIAL_MAX=2,BATCH_MIN=1,BATCH_MAX=2,INTERVAL_MIN=2,INTERVAL_MAX=4;
 let state = {mode:"new",time:0,cases:[],activeCase:null,openTab:"试剂",helpLeft:3,view:"game",bankFilter:"全部",done:0,failed:0,inspector:0,panelScroll:0,history:[],totalActions:0,correctActions:0,wrongActions:0,wrongByCat:{},releasedTarget:0,nextReleaseAt:0};
 
@@ -1005,18 +986,6 @@ document.getElementById("closeEndBtn").onclick=()=>document.getElementById("endM
 document.getElementById("endRestartBtn").onclick=()=>{document.getElementById("endModal").classList.remove("show");start();};
 document.getElementById("closeBankDetailBtn").onclick=closeBankDetail;
 document.getElementById("bankDetailModal").onclick=e=>{if(e.target===e.currentTarget)closeBankDetail();};
-function unlockGame(){
-  const input=document.getElementById("accessPassword");
-  const error=document.getElementById("passwordError");
-  if(input.value.trim()===ACCESS_PASSWORD){
-    document.getElementById("lockModal").classList.remove("show");
-    document.getElementById("startModal").classList.add("show");
-  }else{
-    error.textContent="密码错误，请重新输入。";input.value="";input.focus();
-  }
-}
-document.getElementById("unlockBtn").onclick=unlockGame;
-document.getElementById("accessPassword").addEventListener("keydown",e=>{if(e.key==="Enter")unlockGame();});
 // 基础版权保护：禁止嵌套嵌入、屏蔽卡片右键复制，并在控制台保留版权标识
 if(window.top!==window.self){window.top.location=window.self.location;}
 document.addEventListener("contextmenu",e=>e.preventDefault());
